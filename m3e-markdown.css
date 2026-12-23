@@ -79,7 +79,7 @@ body {
   --h1-weight: 700; --h2-weight: 700; --h3-weight: 700; --h4-weight: 700; --h5-weight: 700; --h6-weight: 700;
   --h1-color: var(--m3e-text); --h2-color: var(--m3e-text); --h3-color: var(--m3e-action); --h4-color: var(--m3e-text); --h5-color: var(--m3e-text); --h6-color: var(--m3e-text-2);
   --inline-title-color: var(--m3e-text); --h1-line-height: 1.28; --h2-line-height: 1.4; --h3-line-height: 1.4; --h1-letter-spacing: -.01em; --h2-letter-spacing: 0; --h3-letter-spacing: 0; --h4-letter-spacing: 0;
-  --link-color: var(--m3e-action); --link-color-hover: var(--m3e-action); --link-unresolved-color: var(--m3e-text-2); --link-external-color: var(--m3e-action); --link-external-color-hover: var(--m3e-action);
+  --link-color: var(--m3e-action); --link-color-hover: var(--m3e-action); --link-unresolved-color: var(--m3e-text-2); --link-unresolved-opacity: 1; --link-external-color: var(--m3e-action); --link-external-color-hover: var(--m3e-action);
   --list-marker-color: var(--m3e-action); --list-marker-color-hover: var(--m3e-action); --list-bullet-size: .36em; --list-spacing: .175em;
   --checkbox-size: 22px; --checkbox-radius: 7px; --checkbox-color: var(--m3e-action); --checkbox-color-hover: var(--m3e-action); --checkbox-marker-color: var(--m3e-on-action); --checkbox-border-color: var(--m3e-text-2);
   --checklist-done-decoration: none; --checklist-done-color: var(--m3e-text-2);

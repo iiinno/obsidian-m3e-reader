@@ -3,5 +3,5 @@ import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 
 await build({ entryPoints: ["src/main.ts"], outfile: "main.js", bundle: true, minify: true, format: "cjs", target: "es2022", external: ["obsidian", "@codemirror/state", "@codemirror/view"] });
-const css = await Promise.all(["m3e-markdown.css", "src/plugin.css"].map((f) => readFile(f, "utf8")));
+const css = await Promise.all(["m3e-markdown.css", "src/plugin.css", "src/app.css"].map((f) => readFile(f, "utf8")));
 await writeFile("styles.css", css.join("\n"));

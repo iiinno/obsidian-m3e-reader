@@ -3,6 +3,7 @@ import type M3eReader from "./main";
 import { japanese, t, type Text } from "./strings";
 
 export interface Settings {
+  app: boolean;
   seed: "mado" | "accent" | "custom";
   seedColor: string;
   font: "system" | "obsidian";
@@ -19,7 +20,7 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  seed: "mado", seedColor: "#006876", font: "system",
+  app: true, seed: "mado", seedColor: "#006876", font: "system",
   codeTools: true, codeWrap: true, tableTools: true, tableCards: false,
   progress: true, callouts: true, diagrams: true, footnotes: true,
   contentsButton: true, scrubber: true,
@@ -61,6 +62,7 @@ export class SettingTab extends PluginSettingTab {
     return [
       {
         type: "group", heading: t("look"), items: [
+          ...(Platform.isMobile ? [] : [toggle("app", "appDesc")]),
           { name: t("seed"), desc: t("seedDesc"), control: { type: "dropdown", key: "seed", options: { mado: t("seedMado"), accent: t("seedAccent"), custom: t("seedCustom") } } },
           { name: t("seedColor"), control: { type: "color", key: "seedColor" }, visible: () => this.reader.settings.seed === "custom" },
           { name: t("font"), control: { type: "dropdown", key: "font", options: { system: t("fontSystem"), obsidian: t("fontObsidian") } } },

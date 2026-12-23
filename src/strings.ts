@@ -15,7 +15,10 @@ const ja = {
   scrub: "文書の中を動く",
   code: "コード", shell: "シェル", diff: "差分", text: "テキスト",
 
+  newNote: "ノートを作る",
+
   look: "見た目",
+  app: "Obsidian全体に広げる", appDesc: "タブ、サイドバー、メニュー、設定の画面も同じ見た目にします。切ると、ノートの中だけが変わります。",
   seed: "色のもと",
   seedDesc: "ここから色相だけを取ります。どの色でも、文字の読みやすさは変わりません。",
   seedMado: "青緑(mado と同じ)", seedAccent: "Obsidianのアクセントカラー", seedCustom: "好きな色",
@@ -50,7 +53,10 @@ const en: typeof ja = {
   scrub: "Move through the note",
   code: "Code", shell: "Shell", diff: "Diff", text: "Text",
 
+  newNote: "New note",
+
   look: "Look",
+  app: "Style the whole app", appDesc: "Also restyles tabs, sidebars, menus and settings. When off, only notes change.",
   seed: "Seed color",
   seedDesc: "Only the hue is used, so text stays readable with any color.",
   seedMado: "Teal (same as mado)", seedAccent: "Obsidian accent color", seedCustom: "Custom",

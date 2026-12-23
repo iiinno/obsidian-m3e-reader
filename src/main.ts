@@ -1,5 +1,5 @@
 import type { Extension } from "@codemirror/state";
-import { MarkdownView, Plugin, type Modal } from "obsidian";
+import { MarkdownView, Platform, Plugin, type Modal } from "obsidian";
 import { dress, type Dressing } from "./dress";
 import { editing } from "./editor";
 import { Reader } from "./reader";
@@ -8,7 +8,7 @@ import { japanese, t } from "./strings";
 
 // ほかのプラグインが本文を組み終えてから部品を足す
 const AFTER_OTHERS = 1000;
-const SEEDS = { mado: () => "#006876", accent: () => "var(--interactive-accent)", custom: (s: Settings) => s.seedColor };
+const SEEDS = { mado: () => "#006876", accent: () => "hsl(var(--accent-h) var(--accent-s) var(--accent-l))", custom: (s: Settings) => s.seedColor };
 const FONTS = { system: 'system-ui, "Noto Sans JP", sans-serif', obsidian: "var(--font-text)" };
 
 /** 大きさを読み、変えるべきことがあれば、それを書く関数を返す */
@@ -42,6 +42,7 @@ export default class M3eReader extends Plugin {
         return true;
       },
     });
+    if (!Platform.isMobile) this.addRibbonIcon("pencil", t("newNote"), () => this.command("file-explorer:new-file")).addClass("m3e-fab");
     const sync = () => this.sync();
     this.registerEvent(this.app.workspace.on("layout-change", sync));
     this.registerEvent(this.app.workspace.on("active-leaf-change", sync));
@@ -58,7 +59,11 @@ export default class M3eReader extends Plugin {
     for (const reader of this.readers.values()) reader.destroy();
     this.readers.clear();
     this.observer.disconnect();
-    for (const [body, names] of this.painted) for (const name of names) body.style.removeProperty(name);
+    for (const [body, names] of this.painted) {
+      body.removeClass("m3e-app");
+      for (const name of names) body.style.removeProperty(name);
+    }
+    this.app.workspace.trigger("css-change");
   }
 
   async change(part: Partial<Settings>) {
@@ -121,6 +126,10 @@ export default class M3eReader extends Plugin {
     this.paint();
   }
 
+  private command(id: string) {
+    (this.app as unknown as { commands: { executeCommandById(id: string): void } }).commands.executeCommandById(id);
+  }
+
   /** 設定の色と書体を、開いているすべての窓に渡す */
   private paint() {
     const { settings } = this, props: Record<string, string> = {
@@ -132,6 +141,7 @@ export default class M3eReader extends Plugin {
     this.app.workspace.iterateAllLeaves((leaf) => { bodies.add(leaf.view.containerEl.doc.body); });
     for (const body of bodies) {
       body.setCssProps(props);
+      body.toggleClass("m3e-app", settings.app && !Platform.isMobile);
       this.painted.set(body, Object.keys(props));
     }
   }

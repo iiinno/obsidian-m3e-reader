@@ -2,9 +2,9 @@
 
 [日本語](README.md)
 
-This plugin brings the Markdown look and controls of [mado](https://github.com/iiinno/mado), a Material 3 Expressive viewer, to Obsidian notes. It works in Live Preview and Reading view, on desktop and mobile. It does not change your notes and makes no network requests.
+This plugin restyles all of Obsidian in Material 3 Expressive. Notes get the Markdown look and controls of [mado](https://github.com/iiinno/mado), in both Live Preview and Reading view. On mobile, only the notes change. It does not change your notes and makes no network requests.
 
-![Live Preview on desktop, with link chips, a callout, checklist progress and the contents list](画面.png)
+![Live Preview on desktop, with rounded tabs and sidebar, a callout and checklist progress](画面.png)
 
 ## Install
 
@@ -14,9 +14,15 @@ This plugin brings the Markdown look and controls of [mado](https://github.com/i
 
 Obsidian 1.13.0 or later is required. After you replace the files with a newer version, restart Obsidian.
 
-If you only want the look, use [`m3e-markdown.css`](m3e-markdown.css) as a CSS snippet instead.
+If you only want the look inside notes, use [`m3e-markdown.css`](m3e-markdown.css) as a CSS snippet instead.
 
-## What it adds
+## The whole app
+
+On desktop, the plugin also restyles tabs, sidebars, menus, the command palette, settings, search results, the empty tab, Kanban boards, canvas and the graph. A large button at the top of the ribbon creates a new note.
+
+To keep another theme, or to leave everything outside your notes as it was, turn off **Style the whole app** in Settings → M3E Reader.
+
+## What it adds to notes
 
 In Live Preview and Reading view:
 
@@ -36,6 +42,7 @@ In Settings → M3E Reader you can change the seed color and the text font, and 
 
 ## Limits
 
+- Views from community plugins other than Kanban may only change color.
 - In Live Preview, blank lines keep their full height, so gaps between paragraphs are slightly wider than in Reading view.
 - Tested with Obsidian 1.16.2 on Linux. Phone layouts were checked by emulation. Real Android and iOS devices, PDF export and screen readers have not been tested.
 
