@@ -1,0 +1,305 @@
+/* M3E Markdown for Obsidian
+   mado (https://github.com/iiinno/mado) の Markdown の見た目を、Obsidian の本文に移したもの。MIT License
+   閲覧表示・編集表示・埋め込み・ページのプレビューに効く。サイドバーやメニューの見た目は変えない */
+
+/* ---- 好みで変える所 ---- */
+body {
+  --m3e-seed: #006876;                                   /* 全体の色のもと。var(--interactive-accent) と書くと、Obsidian のアクセントカラーに合わせる */
+  --m3e-font: system-ui, "Noto Sans JP", sans-serif;     /* 本文の書体。var(--font-text) と書くと、Obsidian の設定の書体に従う */
+  --m3e-code-label: "コード";                            /* 言語を書いていないコードの見出し */
+  --m3e-shell-label: "シェル"; --m3e-diff-label: "差分"; --m3e-text-label: "テキスト";
+  --font-mermaid: var(--m3e-font);                       /* 図の箱の大きさは、Obsidian が body の書体で測る */
+}
+
+/* ---- 色。色のもとからは色相だけを取り、明るさと鮮やかさは決まった段階から選ぶ。どの色でも読みやすさが変わらない ---- */
+body {
+  --m3e-p10: oklch(from var(--m3e-seed) .220 .038 h); --m3e-p20: oklch(from var(--m3e-seed) .305 .053 h); --m3e-p30: oklch(from var(--m3e-seed) .389 .067 h);
+  --m3e-p40: oklch(from var(--m3e-seed) .474 .082 h); --m3e-p80: oklch(from var(--m3e-seed) .818 .106 h); --m3e-p90: oklch(from var(--m3e-seed) .907 .079 calc(h + 1));
+  --m3e-s10: oklch(from var(--m3e-seed) .221 .038 calc(h + 5)); --m3e-s30: oklch(from var(--m3e-seed) .395 .035 calc(h + 8)); --m3e-s90: oklch(from var(--m3e-seed) .910 .034 calc(h + 10));
+  --m3e-t10: oklch(.229 .055 58.8); --m3e-t30: oklch(.404 .096 58.8); --m3e-t90: oklch(.917 .051 58.8); /* 注意の囲みに使う橙。色のもとを変えても、注意に見える色のままにする */
+  --m3e-n10: oklch(from var(--m3e-seed) .223 .006 calc(h + 4)); --m3e-n20: oklch(from var(--m3e-seed) .310 .006 calc(h + 4)); --m3e-n30: oklch(from var(--m3e-seed) .397 .007 calc(h + 4)); --m3e-n40: oklch(from var(--m3e-seed) .482 .005 calc(h + 4));
+  --m3e-n80: oklch(from var(--m3e-seed) .827 .005 calc(h + 4)); --m3e-n90: oklch(from var(--m3e-seed) .913 .0045 calc(h + 4)); --m3e-n95: oklch(from var(--m3e-seed) .956 .0035 calc(h + 4)); --m3e-n99: oklch(from var(--m3e-seed) .991 .004 calc(h + 4));
+}
+.theme-light {
+  --m3e-page: var(--m3e-n95); --m3e-raised: var(--m3e-n99); --m3e-surface: color-mix(in oklab, var(--m3e-n90), var(--m3e-n95) 35%); --m3e-line: color-mix(in oklab, var(--m3e-n80), var(--m3e-n90) 45%);
+  --m3e-text: var(--m3e-n10); --m3e-text-2: var(--m3e-n40); --m3e-action: var(--m3e-p40); --m3e-on-action: #fff;
+  --m3e-soft: var(--m3e-s90); --m3e-on-soft: var(--m3e-s10); --m3e-pc: var(--m3e-p90); --m3e-on-pc: var(--m3e-p10);
+  --m3e-tc: var(--m3e-t90); --m3e-on-tc: var(--m3e-t10); --m3e-ec: #ffdad6; --m3e-on-ec: #410002;
+  --m3e-box-l: .92; --m3e-ink-l: .25; --m3e-mark: #ffe08a;
+  --m3e-key: #7a3a9a; --m3e-str: #2c6b2f; --m3e-num: #a14400; --m3e-fn: #0a5a9c; --m3e-type: #0b6370; --m3e-com: #5d6b6e; --m3e-attr: #83500a;
+}
+.theme-dark {
+  --m3e-page: var(--m3e-n10); --m3e-raised: color-mix(in oklab, var(--m3e-n20), var(--m3e-n10) 45%); --m3e-surface: var(--m3e-n20); --m3e-line: var(--m3e-n30);
+  --m3e-text: var(--m3e-n90); --m3e-text-2: color-mix(in oklab, var(--m3e-n80), var(--m3e-n40) 25%); --m3e-action: var(--m3e-p80); --m3e-on-action: var(--m3e-p20);
+  --m3e-soft: var(--m3e-s30); --m3e-on-soft: var(--m3e-s90); --m3e-pc: var(--m3e-p30); --m3e-on-pc: var(--m3e-p90);
+  --m3e-tc: var(--m3e-t30); --m3e-on-tc: var(--m3e-t90); --m3e-ec: #93000a; --m3e-on-ec: #ffdad6;
+  --m3e-box-l: .37; --m3e-ink-l: .92; --m3e-mark: #6b5410;
+  --m3e-key: #cfa3e8; --m3e-str: #9ccf96; --m3e-num: #efad7c; --m3e-fn: #8fc1f0; --m3e-type: #7fcbd6; --m3e-com: #8b9a9d; --m3e-attr: #e0bd7c;
+}
+
+/* 囲みの色は、書き方が2通りある(#4a7a8c と 74, 122, 140)。読めない方は透明になるので、混ぜると読めた方だけが残る */
+@property --m3e-c1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --m3e-c2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+/* 表を横に動かしたかどうか。先頭の列の影の濃さに使う */
+@property --m3e-edge { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* ---- 図形とアイコン ---- */
+body {
+  --m3e-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 .8C24.5 .8 30.4 3.2 33.6 6.4C36.8 9.6 39.2 15.5 39.2 20C39.2 24.5 36.8 30.4 33.6 33.6C30.4 36.8 24.5 39.2 20 39.2C15.5 39.2 9.6 36.8 6.4 33.6C3.2 30.4 .8 24.5 .8 20C.8 15.5 3.2 9.6 6.4 6.4C9.6 3.2 15.5 .8 20 .8Z'/%3E%3C/svg%3E"); --m3e-square: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2.8C21.5 2.8 23 2.8 24.6 2.8C26.2 2.8 28.1 2.6 29.8 3C31.5 3.4 33.8 3.8 35 5C36.2 6.2 36.6 8.5 37 10.2C37.4 11.9 37.2 13.8 37.2 15.4C37.2 17 37.2 18.5 37.2 20C37.2 21.5 37.2 23 37.2 24.6C37.2 26.2 37.4 28.1 37 29.8C36.6 31.5 36.2 33.8 35 35C33.8 36.2 31.5 36.6 29.8 37C28.1 37.4 26.2 37.2 24.6 37.2C23 37.2 21.5 37.2 20 37.2C18.5 37.2 17 37.2 15.4 37.2C13.8 37.2 11.9 37.4 10.2 37C8.5 36.6 6.2 36.2 5 35C3.8 33.8 3.4 31.5 3 29.8C2.6 28.1 2.8 26.2 2.8 24.6C2.8 23 2.8 21.5 2.8 20C2.8 18.5 2.8 17 2.8 15.4C2.8 13.8 2.6 11.9 3 10.2C3.4 8.5 3.8 6.2 5 5C6.2 3.8 8.5 3.4 10.2 3C11.9 2.6 13.8 2.8 15.4 2.8C17 2.8 18.5 2.8 20 2.8Z'/%3E%3C/svg%3E");
+  --m3e-cookie: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21.1 0 22.3 .8 23.3 1.4C24.3 1.9 25.1 2.9 26.1 3.3C27.1 3.6 28.3 3.4 29.4 3.6C30.6 3.9 32 4 32.9 4.7C33.7 5.4 34.1 6.8 34.5 7.9C34.9 8.9 34.9 10.2 35.4 11.1C36 12 37 12.6 37.8 13.5C38.5 14.4 39.5 15.4 39.7 16.5C39.9 17.6 39.3 18.9 38.9 20C38.5 21.1 37.7 22 37.5 23.1C37.3 24.2 37.8 25.3 37.8 26.5C37.7 27.6 37.9 29.1 37.3 30C36.8 30.9 35.5 31.5 34.5 32.1C33.5 32.8 32.3 32.9 31.4 33.6C30.6 34.3 30.2 35.5 29.4 36.4C28.7 37.2 27.9 38.4 26.8 38.8C25.8 39.2 24.4 38.8 23.3 38.6C22.1 38.4 21.1 37.8 20 37.8C18.9 37.8 17.9 38.4 16.7 38.6C15.6 38.8 14.2 39.2 13.2 38.8C12.1 38.4 11.3 37.2 10.5 36.4C9.8 35.5 9.4 34.3 8.6 33.6C7.7 32.9 6.5 32.8 5.5 32.1C4.5 31.5 3.2 30.9 2.7 30C2.1 29.1 2.3 27.6 2.2 26.5C2.2 25.3 2.7 24.2 2.5 23.1C2.3 22 1.5 21.1 1.1 20C.7 18.9 .1 17.6 .3 16.5C.5 15.4 1.5 14.4 2.2 13.5C3 12.6 4 12 4.6 11.1C5.1 10.2 5.1 8.9 5.5 7.9C5.9 6.8 6.3 5.4 7.1 4.7C8 4 9.4 3.9 10.5 3.6C11.7 3.4 12.9 3.6 13.9 3.3C14.9 2.9 15.7 1.9 16.7 1.4C17.7 .8 18.9 0 20 0Z'/%3E%3C/svg%3E");
+  --m3e-clover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21.6 0 23.5 .9 24.8 1.9C26.2 2.9 27.1 4.8 28 6.1C29 7.3 29.5 8.6 30.5 9.5C31.4 10.5 32.7 11 33.9 11.9C35.2 12.9 37.1 13.8 38.1 15.2C39.1 16.5 40 18.4 40 20C40 21.6 39.1 23.5 38.1 24.8C37.1 26.2 35.2 27.1 33.9 28C32.7 29 31.4 29.5 30.5 30.5C29.5 31.4 29 32.7 28 33.9C27.1 35.2 26.2 37.1 24.8 38.1C23.5 39.1 21.6 40 20 40C18.4 40 16.5 39.1 15.2 38.1C13.8 37.1 12.9 35.2 11.9 33.9C11 32.7 10.5 31.4 9.5 30.5C8.6 29.5 7.3 29 6.1 28.1C4.8 27.1 2.9 26.2 1.9 24.8C.9 23.5 0 21.6 0 20C0 18.4 .9 16.5 1.9 15.2C2.9 13.8 4.8 12.9 6.1 11.9C7.3 11 8.6 10.5 9.5 9.5C10.5 8.6 11 7.3 11.9 6.1C12.9 4.8 13.8 2.9 15.2 1.9C16.5 .9 18.4 0 20 0Z'/%3E%3C/svg%3E");
+  --m3e-sunny: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0C21.1 0 22.3 1 23.2 1.7C24.2 2.4 24.8 3.8 25.7 4.3C26.6 4.8 27.6 4.8 28.7 4.9C29.9 5 31.6 4.6 32.6 5C33.6 5.4 34.6 6.4 35 7.4C35.4 8.4 35 10.1 35.1 11.3C35.2 12.4 35.2 13.4 35.7 14.3C36.2 15.2 37.6 15.8 38.3 16.8C39 17.7 40 18.9 40 20C40 21.1 39 22.3 38.3 23.2C37.6 24.2 36.2 24.8 35.7 25.7C35.2 26.6 35.2 27.6 35.1 28.7C35 29.9 35.4 31.6 35 32.6C34.6 33.6 33.6 34.6 32.6 35C31.6 35.4 29.9 35 28.7 35.1C27.6 35.2 26.6 35.2 25.7 35.7C24.8 36.2 24.2 37.6 23.2 38.3C22.3 39 21.1 40 20 40C18.9 40 17.7 39 16.8 38.3C15.8 37.6 15.2 36.2 14.3 35.7C13.4 35.2 12.4 35.2 11.3 35.1C10.1 35 8.4 35.4 7.4 35C6.4 34.6 5.4 33.6 5 32.6C4.6 31.6 5 29.9 4.9 28.7C4.8 27.6 4.8 26.6 4.3 25.7C3.8 24.8 2.4 24.2 1.7 23.2C1 22.3 0 21.1 0 20C0 18.9 1 17.7 1.7 16.8C2.4 15.8 3.8 15.2 4.3 14.3C4.8 13.4 4.8 12.4 4.9 11.3C5 10.1 4.6 8.4 5 7.4C5.4 6.4 6.4 5.4 7.4 5C8.4 4.6 10.1 5 11.3 4.9C12.4 4.8 13.4 4.8 14.3 4.3C15.2 3.8 15.8 2.4 16.8 1.7C17.7 1 18.9 0 20 0Z'/%3E%3C/svg%3E");
+  --m3e-penta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 .6C21.3 .6 22.6 1.7 23.8 2.3C24.9 2.9 26 3.5 27.1 4.1C28.1 4.7 29.1 5.4 30.1 6.1C31.1 6.8 32 7.5 32.9 8.4C33.9 9.2 34.7 10 35.7 11C36.6 11.9 38.1 12.8 38.5 14C38.8 15.2 38.2 16.8 38 18.1C37.8 19.4 37.6 20.6 37.3 21.8C37 23 36.7 24.2 36.4 25.3C36 26.5 35.6 27.6 35.1 28.7C34.6 29.8 34.1 30.9 33.4 32.1C32.8 33.3 32.4 35 31.4 35.7C30.4 36.4 28.7 36.3 27.4 36.5C26.1 36.7 24.8 36.9 23.6 37C22.4 37.1 21.2 37.2 20 37.2C18.8 37.2 17.6 37.1 16.4 37C15.2 36.9 13.9 36.7 12.6 36.5C11.3 36.3 9.6 36.4 8.6 35.7C7.6 35 7.2 33.3 6.6 32.1C5.9 30.9 5.4 29.8 4.9 28.7C4.4 27.6 4 26.5 3.6 25.3C3.3 24.2 3 23 2.7 21.8C2.4 20.6 2.2 19.4 2 18.1C1.8 16.8 1.2 15.2 1.5 14C1.9 12.8 3.4 11.9 4.3 11C5.3 10 6.1 9.2 7.1 8.4C8 7.5 8.9 6.8 9.9 6.1C10.9 5.4 11.9 4.7 12.9 4.1C14 3.5 15.1 2.9 16.2 2.3C17.4 1.7 18.7 .6 20 .6Z'/%3E%3C/svg%3E");
+  --m3e-gem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 .4C21.1 .4 22.2 1.3 23.2 1.8C24.2 2.3 25.2 2.7 26.1 3.2C27.1 3.7 28 4.1 28.9 4.7C29.7 5.2 30.6 5.7 31.5 6.3C32.4 6.9 33.2 7.5 34.2 8.1C35.1 8.8 36.4 9.3 37 10.2C37.5 11.1 37.3 12.6 37.4 13.7C37.5 14.8 37.6 15.8 37.6 16.9C37.7 17.9 37.7 19 37.7 20C37.7 21 37.7 22.1 37.6 23.1C37.6 24.2 37.5 25.2 37.4 26.3C37.3 27.4 37.5 28.9 37 29.8C36.4 30.7 35.1 31.2 34.2 31.9C33.2 32.5 32.4 33.1 31.5 33.7C30.6 34.3 29.7 34.8 28.9 35.3C28 35.9 27.1 36.3 26.1 36.8C25.2 37.3 24.2 37.7 23.2 38.2C22.2 38.7 21.1 39.6 20 39.6C18.9 39.6 17.8 38.7 16.8 38.2C15.8 37.7 14.8 37.3 13.9 36.8C12.9 36.3 12 35.9 11.1 35.3C10.3 34.8 9.4 34.3 8.5 33.7C7.6 33.1 6.8 32.5 5.8 31.9C4.9 31.2 3.6 30.7 3 29.8C2.5 28.9 2.7 27.4 2.6 26.3C2.5 25.2 2.4 24.2 2.4 23.1C2.3 22.1 2.3 21 2.3 20C2.3 19 2.3 17.9 2.4 16.9C2.4 15.8 2.5 14.8 2.6 13.7C2.7 12.6 2.5 11.1 3 10.2C3.6 9.3 4.9 8.8 5.8 8.1C6.8 7.5 7.6 6.9 8.5 6.3C9.4 5.7 10.3 5.2 11.1 4.7C12 4.1 12.9 3.7 13.9 3.2C14.8 2.7 15.8 2.3 16.8 1.8C17.8 1.3 18.9 .4 20 .4Z'/%3E%3C/svg%3E");
+  --m3e-i-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3.5h9l5 5v12H5zM14 3.5v5h5M8.5 12.5h7M8.5 16h5'/%3E%3C/svg%3E");
+  --m3e-i-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16.5 7.5M9.5 7H17v7.5'/%3E%3C/svg%3E");
+  --m3e-i-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='3'/%3E%3Cpath d='M4.5 16A2 2 0 0 1 3 14V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 1.500'/%3E%3C/svg%3E");
+  --m3e-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 6q5.5-9 11 0t11 0' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+
+/* ---- 動き。M3 Expressive のばねを linear() に直した値。fast は小さな部品、base は画面の一部、fade は色と濃さに使う ---- */
+body {
+  --m3e-fast: 354ms linear(0,.337,.777,1.021,1.082,1.058,1.021,.999,.993,.995,.998,1);
+  --m3e-base: 391ms linear(0,.171,.445,.681,.843,.937,.984,1.004,1.01,1.009,1.006,1.004,1);
+  --m3e-fade: 237ms linear(0,.436,.763,.906,.963,.986,.994,.998,1);
+}
+@media (prefers-reduced-motion: reduce) { body { --m3e-fast: 0s; --m3e-base: 0s; --m3e-fade: 0s; } }
+
+/* ---- 地の色。文書の画面だけに付ける ---- */
+.workspace-leaf-content[data-type="markdown"], .workspace-tab-header[data-type="markdown"] { --background-primary: var(--m3e-page); --tab-background-active: var(--m3e-page); --file-header-background: var(--m3e-page); --file-header-background-focused: var(--m3e-page); }
+
+/* ---- 本文 ---- */
+:is(.markdown-preview-view, .markdown-source-view.mod-cm6, .m3e-scope):not(.kanban-plugin__markdown-preview-view) {
+  --font-text: var(--m3e-font);
+  --text-normal: var(--m3e-text); --text-muted: var(--m3e-text-2); --text-accent: var(--m3e-action); --text-accent-hover: var(--m3e-action);
+  --background-primary-alt: var(--m3e-raised); --background-secondary: var(--m3e-surface); --background-modifier-border: var(--m3e-line);
+  --highlight-background: var(--m3e-mark); --text-highlight-bg: var(--m3e-mark); --line-height-normal: 1.85; --p-spacing: 1.15em; --bold-weight: 700;
+  --h1-size: calc(1em + 1rem); --h2-size: calc(1em + .5rem); --h3-size: calc(1em + .2rem); --h4-size: 1em; --h5-size: 1em; --h6-size: 1em;
+  --h1-weight: 700; --h2-weight: 700; --h3-weight: 700; --h4-weight: 700; --h5-weight: 700; --h6-weight: 700;
+  --h1-color: var(--m3e-text); --h2-color: var(--m3e-text); --h3-color: var(--m3e-action); --h4-color: var(--m3e-text); --h5-color: var(--m3e-text); --h6-color: var(--m3e-text-2);
+  --inline-title-color: var(--m3e-text); --h1-line-height: 1.28; --h2-line-height: 1.4; --h3-line-height: 1.4; --h1-letter-spacing: -.01em; --h2-letter-spacing: 0; --h3-letter-spacing: 0; --h4-letter-spacing: 0;
+  --link-color: var(--m3e-action); --link-color-hover: var(--m3e-action); --link-unresolved-color: var(--m3e-text-2); --link-external-color: var(--m3e-action); --link-external-color-hover: var(--m3e-action);
+  --list-marker-color: var(--m3e-action); --list-marker-color-hover: var(--m3e-action); --list-bullet-size: .36em; --list-spacing: .175em;
+  --checkbox-size: 22px; --checkbox-radius: 7px; --checkbox-color: var(--m3e-action); --checkbox-color-hover: var(--m3e-action); --checkbox-marker-color: var(--m3e-on-action); --checkbox-border-color: var(--m3e-text-2);
+  --checklist-done-decoration: none; --checklist-done-color: var(--m3e-text-2);
+  --code-background: var(--m3e-raised); --code-radius: 20px; --code-size: .8125em; --code-normal: var(--m3e-text); --code-white-space: pre-wrap;
+  --code-comment: var(--m3e-com); --code-keyword: var(--m3e-key); --code-string: var(--m3e-str); --code-value: var(--m3e-num); --code-function: var(--m3e-fn); --code-tag: var(--m3e-type); --code-property: var(--m3e-attr); --code-important: var(--m3e-num); --code-operator: var(--m3e-text-2); --code-punctuation: var(--m3e-text-2);
+  --blockquote-background-color: var(--m3e-surface); --blockquote-border-thickness: 0px;
+  --table-text-size: .9em; --table-header-size: .9em; --table-line-height: 1.6; --table-header-weight: 700; --table-header-color: var(--m3e-on-soft); --table-border-color: var(--m3e-line); --table-column-max-width: 17em; --table-column-min-width: 4.5em; --table-white-space: normal;
+  --tag-background: var(--m3e-soft); --tag-background-hover: var(--m3e-pc); --tag-color: var(--m3e-on-soft); --tag-color-hover: var(--m3e-on-pc); --tag-size: .875em;
+  --metadata-background: var(--m3e-raised); --metadata-border-radius: 20px; --metadata-padding: 16px 20px;
+  --mermaid-background: var(--m3e-raised); --mermaid-text-color: var(--m3e-text); --mermaid-line-color: var(--m3e-text-2); --mermaid-surface: var(--m3e-soft); --mermaid-surface-alt: var(--m3e-surface); --mermaid-border-color: var(--m3e-action); --mermaid-accent: var(--m3e-action);
+  --embed-border-start: 0; --embed-padding: 0; --embed-block-shadow-hover: none; --footnote-size: .9em;
+  color: var(--m3e-text); line-break: strict; text-autospace: normal;
+
+  /* 見出しと段落 */
+  &.markdown-rendered :is(h1, h2, h3, h4, h5, h6) { margin: 1.8em 0 .5em; word-break: auto-phrase; text-wrap: balance; }
+  &.markdown-rendered h1 { margin-bottom: .7em; padding: 0; border: 0; }
+  &.markdown-rendered h2 { margin-top: 2.2em; }
+  /* 編集表示では、空行も1行分の高さを持つ。その分だけ見出しの上を詰める */
+  .cm-line.HyperMD-header { padding-top: .6em; }
+  .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) { padding-top: .85em; }
+  :is(p, li, dd) { line-height: inherit; text-wrap: pretty; }
+  mark, .cm-highlight { color: inherit; border-radius: 4px; }
+  mark { padding: 0 .15em; mix-blend-mode: normal; }
+  kbd { font: 600 .85em/1 var(--font-monospace); padding: .3em .5em; border: 0; border-radius: 6px; background: var(--m3e-raised); color: inherit; box-shadow: 0 2px 0 var(--m3e-line); }
+  hr { height: 12px; width: 132px; margin: 2.5em auto; border: 0; background: var(--m3e-action); mask: var(--m3e-wave) repeat-x; }
+  .hr hr { flex: none; width: 132px; margin: .6em auto; }
+
+  /* ほかのノートへのリンクは、文の中の小さな札にする。箱(inline-block)にすると、続く句読点が行の頭に落ちるので、文字として組む */
+  a.internal-link:not(:has(img)), .cm-hmd-internal-link:has(> .cm-underline, > .is-unresolved) { padding: .08em .5em .08em .35em; border-radius: 8px; background: var(--m3e-soft); color: var(--m3e-on-soft); font-weight: 500; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere; transition: border-radius var(--m3e-fast), background-color var(--m3e-fade); }
+  a.internal-link:not(:has(img))::before, .cm-hmd-internal-link:has(> .cm-underline, > .is-unresolved)::before { content: "\2003\2060"; margin-right: .25em; background: currentColor; mask: var(--m3e-i-file) center / 1.1em no-repeat; }
+  .cm-hmd-internal-link .cm-underline { color: inherit; text-decoration: none; }
+  /* 編集表示の [題](ノート.md) も同じ札にする。外へのリンクは、少し後ろに external-link の印が付く */
+  .cm-link:has(> .cm-underline):not(.cm-url, .cm-hmd-footnote, :has(+ img + span + img + .external-link)) { padding: .08em .5em .08em .35em; border-radius: 8px; background: var(--m3e-soft); font-weight: 500; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--m3e-fade);
+    &::before { content: "\2003\2060"; margin-right: .25em; background: var(--m3e-on-soft); mask: var(--m3e-i-file) center / 1.1em no-repeat; }
+    .cm-underline { color: var(--m3e-on-soft); text-decoration: none; }
+    &:hover { background: var(--m3e-pc); }
+  }
+  a.internal-link:not(:has(img)):hover, .cm-hmd-internal-link:has(> .cm-underline):hover { background: var(--m3e-pc); color: var(--m3e-on-pc); }
+  a.internal-link:not(:has(img)):active { border-radius: 999px; }
+  a.internal-link.is-unresolved, .cm-hmd-internal-link:has(> .is-unresolved) { background: none; color: var(--m3e-text-2); outline: 1.5px dashed var(--m3e-line); outline-offset: -1.5px; opacity: 1; }
+  a.external-link { padding-right: 0; background-image: none; text-underline-offset: 3px; }
+  a.external-link:not(:has(img))::after, .cm-url.external-link:empty::after { content: "\2060\2003"; background: currentColor; mask: var(--m3e-i-out) center / 1.1em no-repeat; }
+  .cm-url.external-link:empty { padding: 0; background: none; color: var(--m3e-action); }
+  .cm-link .cm-underline { text-underline-offset: 3px; }
+
+  /* 一覧と確認の欄。確認の欄が3つ以上あれば、済んだ数も示す(プラグインが検索して並べた一覧では、数に意味がないので出さない) */
+  ol > li::marker { color: var(--m3e-action); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .list-number { color: var(--m3e-action); font-weight: 700; }
+  li:has(> ul, > ol) > :is(ul, ol) { margin-top: .2em; }
+  input.task-list-item-checkbox { border-width: 2px; margin-inline-end: .5em; vertical-align: -.3em; }
+  li > input.task-list-item-checkbox, li > p > input.task-list-item-checkbox { margin-inline-start: -3ch; }
+  ol > li > input.task-list-item-checkbox, ol > li > p > input.task-list-item-checkbox { margin-inline-start: 0; }   /* 番号に重ねない */
+  input.task-list-item-checkbox:checked::after { top: -2px; inset-inline-start: -2px; }
+  li.task-list-item.is-checked { color: var(--m3e-text-2); }
+  li.task-list-item.is-checked > .contains-task-list { color: var(--m3e-text); }
+  .contains-task-list { counter-reset: m3e-all m3e-done; }
+  li.task-list-item { counter-increment: m3e-all; }
+  li.task-list-item.is-checked { counter-increment: m3e-all m3e-done; }
+  .contains-task-list:not(.plugin-tasks-query-result, .block-language-dataview *):has(> .task-list-item ~ .task-list-item ~ .task-list-item) { display: flex; flex-direction: column; }
+  .contains-task-list:not(.plugin-tasks-query-result, .block-language-dataview *):has(> .task-list-item ~ .task-list-item ~ .task-list-item)::after { content: counter(m3e-done) " / " counter(m3e-all); order: -1; align-self: flex-start; margin-bottom: 8px; padding: .15em .8em; border-radius: 999px; background: var(--m3e-soft); color: var(--m3e-on-soft); font-size: .875em; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* 引用 */
+  blockquote { margin: 0 0 1.15em; padding: 16px 20px; border: 0; border-radius: 4px 20px 20px 20px; background: var(--m3e-surface); overflow-x: auto; }
+  .HyperMD-quote { border: solid var(--m3e-surface); border-width: 0 20px 0 6px; }
+  .HyperMD-quote:not(.HyperMD-quote + *) { border-top-width: 14px; border-radius: 4px 20px 0 0; }
+  .HyperMD-quote:not(:has(+ .HyperMD-quote)) { border-bottom-width: 14px; border-end-start-radius: 20px; border-end-end-radius: 20px; }
+
+  /* 囲み。種類を、形と色の両方で見分ける。知らない種類は、その囲みに決められた色から作る */
+  .callout {
+    --m3e-c1: var(--callout-color); --m3e-c2: rgb(var(--callout-color)); --m3e-c: color-mix(in oklab, var(--m3e-c1), var(--m3e-c2));
+    --m3e-box: oklch(from var(--m3e-c) var(--m3e-box-l) min(c, .05) h / 1); --m3e-ink: oklch(from var(--m3e-c) var(--m3e-ink-l) min(c, .06) h / 1); --m3e-shape: var(--m3e-circle);
+    position: relative; margin: 0 0 1.15em; padding: 16px 20px 16px 68px; min-height: 72px; border: 0; border-radius: 20px; background: var(--m3e-box); color: var(--m3e-ink); mix-blend-mode: normal;
+    --m3e-text-2: color-mix(in oklab, var(--m3e-ink) 75%, var(--m3e-box)); --text-normal: var(--m3e-ink); --link-external-color: var(--m3e-ink); --link-external-color-hover: var(--m3e-ink); --table-border-color: color-mix(in oklab, var(--m3e-ink) 20%, transparent); --list-marker-color: var(--m3e-ink);
+  }
+  .callout:is([data-callout="note"], [data-callout="info"], [data-callout="todo"]) { --m3e-box: var(--m3e-soft); --m3e-ink: var(--m3e-on-soft); }
+  .callout:is([data-callout="tip"], [data-callout="hint"]) { --m3e-box: var(--m3e-pc); --m3e-ink: var(--m3e-on-pc); --m3e-shape: var(--m3e-sunny); --callout-icon: lucide-lightbulb; }
+  .callout:is([data-callout="important"], [data-callout="warning"], [data-callout="attention"]) { --m3e-box: var(--m3e-tc); --m3e-ink: var(--m3e-on-tc); --m3e-shape: var(--m3e-penta); }
+  .callout[data-callout="important"] { --m3e-shape: var(--m3e-cookie); --callout-icon: lucide-info; }
+  .callout:is([data-callout="caution"], [data-callout="danger"], [data-callout="error"], [data-callout="failure"], [data-callout="fail"], [data-callout="missing"], [data-callout="bug"]) { --m3e-box: var(--m3e-ec); --m3e-ink: var(--m3e-on-ec); --m3e-shape: var(--m3e-gem); }
+  .callout:is([data-callout="question"], [data-callout="help"], [data-callout="faq"]) { --m3e-shape: var(--m3e-clover); }
+  .callout:is([data-callout="example"], [data-callout="abstract"], [data-callout="summary"], [data-callout="tldr"]) { --m3e-shape: var(--m3e-square); }
+  .callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) { --m3e-shape: var(--m3e-sunny); }
+  .callout-title { color: inherit; padding: 0; line-height: 1.6; gap: 8px; }
+  .callout-title-inner { flex: 1; font-weight: 700; }
+  .callout-icon { position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; justify-content: center; background: var(--m3e-ink); mask: var(--m3e-shape) center / contain no-repeat; }
+  .is-collapsible > .callout-title > .callout-icon { left: -52px; top: 0; }   /* 折りたためる囲みは、題の行が基準になる */
+  .callout-icon::after { content: none; }
+  .callout-icon .svg-icon, .callout-icon svg { width: 20px; height: 20px; color: var(--m3e-box); }
+  .callout-fold { padding: 0; }
+  .callout-content { margin-block: -4px; padding: 4px 0; overflow-y: hidden; } /* 数式の上下がはみ出しても、縦のスクロールバーを出さない */
+  .callout-content > :first-child { margin-top: 0; }
+  .callout-content > :last-child { margin-bottom: 0; }
+  .callout:is(.is-collapsed, :not(:has(> .callout-content))) > .callout-title { min-height: 40px; align-items: center; }
+  .callout.is-collapsible > .callout-title { position: relative; }
+  .callout.is-collapsible > .callout-title::before { content: ""; position: absolute; inset: -16px -20px -2px -68px; }   /* 題の行の端から端まで押せる */
+  .callout .callout { margin-top: 16px; }
+  .cm-callout > .markdown-rendered > .callout { margin: 0; }
+
+  /* コード。見出しに言語を置く */
+  :not(pre) > code { font-size: .88em; padding: .18em .4em; border-radius: 6px; background: var(--m3e-surface); text-autospace: no-autospace; }
+  .cm-line:not(.HyperMD-codeblock) .cm-inline-code { font-size: .88em; background: var(--m3e-surface); }
+  .cm-line:not(.HyperMD-codeblock) .cm-inline-code:not(.cm-formatting) { padding: .18em .4em; border-radius: 6px; }
+  :is(a, .cm-hmd-internal-link) code { padding: 0; background: none; color: inherit; }
+  :is(blockquote, .footnotes) :not(pre) > code, .HyperMD-quote .cm-inline-code { background: color-mix(in oklab, var(--m3e-text) 8%, transparent); }
+  .callout :not(pre) > code { background: color-mix(in oklab, var(--m3e-ink) 10%, transparent); color: inherit; }
+  pre:not(.frontmatter) { margin: 0 0 1.15em; padding: 0 20px 20px; border: 0; line-height: 1.65; tab-size: 4; }
+  pre:not(.frontmatter):has(> code)::before { content: var(--m3e-code-name, var(--m3e-code-lang, var(--m3e-code-label))); position: sticky; left: 0; display: flex; align-items: center; height: 48px; font: 600 14px/1 var(--font-interface); color: var(--m3e-text-2); }
+  pre > button.copy-code-button { display: flex; align-items: center; justify-content: center; top: 0; inset-inline-end: 4px; width: 48px; height: 48px; margin: 0; padding: 0; border-radius: 999px; color: var(--m3e-text-2); transition: border-radius var(--m3e-fast), background-color var(--m3e-fade); }
+  pre > button.copy-code-button:active { border-radius: 12px; background: color-mix(in srgb, currentColor 14%, transparent); }
+  pre:is(.language-js, .language-javascript) { --m3e-code-name: "JavaScript"; }
+  pre:is(.language-ts, .language-typescript) { --m3e-code-name: "TypeScript"; }
+  pre.language-jsx { --m3e-code-name: "JSX"; }
+  pre.language-tsx { --m3e-code-name: "TSX"; }
+  pre:is(.language-py, .language-python) { --m3e-code-name: "Python"; }
+  pre.language-go { --m3e-code-name: "Go"; }
+  pre:is(.language-rs, .language-rust) { --m3e-code-name: "Rust"; }
+  pre.language-java { --m3e-code-name: "Java"; }
+  pre:is(.language-kt, .language-kotlin) { --m3e-code-name: "Kotlin"; }
+  pre.language-swift { --m3e-code-name: "Swift"; }
+  pre.language-c { --m3e-code-name: "C"; }
+  pre:is(.language-cpp, .language-c\+\+) { --m3e-code-name: "C++"; }
+  pre:is(.language-cs, .language-csharp) { --m3e-code-name: "C#"; }
+  pre:is(.language-rb, .language-ruby) { --m3e-code-name: "Ruby"; }
+  pre.language-php { --m3e-code-name: "PHP"; }
+  pre:is(.language-sh, .language-bash, .language-shell, .language-zsh, .language-console) { --m3e-code-name: var(--m3e-shell-label); }
+  pre:is(.language-ps1, .language-powershell) { --m3e-code-name: "PowerShell"; }
+  pre.language-html { --m3e-code-name: "HTML"; }
+  pre.language-css { --m3e-code-name: "CSS"; }
+  pre.language-scss { --m3e-code-name: "SCSS"; }
+  pre:is(.language-json, .language-jsonc) { --m3e-code-name: "JSON"; }
+  pre:is(.language-yaml, .language-yml) { --m3e-code-name: "YAML"; }
+  pre.language-toml { --m3e-code-name: "TOML"; }
+  pre.language-xml { --m3e-code-name: "XML"; }
+  pre.language-sql { --m3e-code-name: "SQL"; }
+  pre:is(.language-md, .language-markdown) { --m3e-code-name: "Markdown"; }
+  pre:is(.language-tex, .language-latex) { --m3e-code-name: "LaTeX"; }
+  pre.language-diff { --m3e-code-name: var(--m3e-diff-label); }
+  pre:is(.language-text, .language-txt, .language-plaintext) { --m3e-code-name: var(--m3e-text-label); }
+  pre.language-dataview { --m3e-code-name: "Dataview"; }
+  pre.language-tikz { --m3e-code-name: "TikZ"; }
+  .HyperMD-codeblock-bg { line-height: 2; }
+  .cm-line.HyperMD-codeblock:not(.HyperMD-list-line) { padding-inline: 20px; }
+  .HyperMD-codeblock-begin-bg { padding-block: 10px 4px; }
+  .HyperMD-codeblock-end-bg { padding-bottom: 4px; }
+  /* 編集表示でも、左に言語、右にコピーを置く。押せるのは右の絵だけにし、ほかを押すとカーソルが入る */
+  .code-block-flair { inset: 0; display: flex; align-items: center; padding: 4px 20px 0; border-radius: 0; font: 600 14px/1 var(--font-interface); color: var(--m3e-text-2); pointer-events: none; }
+  .code-block-flair:hover { background: none; }
+  .code-block-flair > svg { display: none; }
+  .code-block-flair:has(> svg)::before { content: var(--m3e-code-label); }
+  .code-block-flair::after { content: ""; position: absolute; top: 2px; inset-inline-end: 6px; width: 44px; height: 44px; background: currentColor; mask: var(--m3e-i-copy) center / 18px no-repeat; pointer-events: auto; cursor: pointer; }
+  .code-block-flair:hover::after { background: var(--m3e-action); }
+  .code-block-flair:active::after { mask-size: 15px; }
+
+  /* 表 */
+  table { border-collapse: separate; border-spacing: 0; border-radius: 20px; background: var(--m3e-raised); margin: 0 0 1.15em; word-break: auto-phrase; overflow-wrap: break-word; }
+  :is(th, td) { border: 0; padding: 12px; }
+  :is(th, td):first-child { padding-left: 20px; }
+  :is(th, td):last-child { padding-right: 20px; }
+  :is(th, td)[align="right"] { white-space: nowrap; }   /* 右そろえの列は数。数と単位の間で折り返さない */
+  th { background: var(--m3e-soft); }
+  thead tr > th:first-child { border-top-left-radius: 20px; }
+  thead tr > th:last-child { border-top-right-radius: 20px; }
+  tbody tr + tr > td { border-top: 1px solid var(--m3e-line); }
+  [align="right"] { font-variant-numeric: tabular-nums; }
+  tbody tr:hover > td { background: none; }
+  /* 閲覧表示では幅いっぱいに置き、はみ出すときは先頭の列を残して横に動かす */
+  .el-table { border-radius: 20px; background: var(--m3e-raised); margin-bottom: 1.15em; overscroll-behavior-x: contain; animation: m3e-moved linear both; animation-timeline: scroll(self inline); animation-range: 0 4px; }   /* 動きは表ごとに1つにする。行ごとに付けると、本文を流す間の計算が増える */
+  .el-table > table { min-width: 100%; margin: 0; }
+  .el-table :is(th, td):first-child { position: sticky; left: 0; z-index: 1; max-width: min(16em, 46vw); overflow: visible; }
+  .el-table tbody > tr > td:first-child { background: var(--m3e-raised); }
+  .el-table tr > :first-child::after { content: ""; position: absolute; inset: 0 -12px 0 auto; width: 12px; background: linear-gradient(90deg, rgb(0 0 0 / .1), transparent); opacity: var(--m3e-edge); pointer-events: none; }
+  /* 編集表示の表は、セルの中身を持つ箱の側で余白を取る */
+  .cm-table-widget :is(th, td) { padding: 0; }
+  .cm-table-widget .table-cell-wrapper { padding: 11px 12px; }
+  .cm-table-widget :is(th, td):first-child .table-cell-wrapper { padding-left: 20px; }
+  .cm-table-widget :is(th, td):last-child .table-cell-wrapper { padding-right: 20px; }
+  .cm-table-widget table { margin: 0; }
+  .cm-table-widget :is(.table-wrapper, table) { min-width: 100%; }
+
+  /* 画像、折りたたみ、図、数式 */
+  :is(.image-embed img, p > img, li > img, td > img) { border-radius: 20px; transition: border-radius var(--m3e-fast); }
+  :is(.image-embed img, p > img, li > img, td > img):active { border-radius: 40px; }
+  details { margin: 0 0 1.15em; padding: 0 20px; border-radius: 20px; background: var(--m3e-raised); interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height var(--m3e-base), content-visibility .4s allow-discrete; }
+  details[open]::details-content { height: auto; }
+  details[open] { padding-bottom: 20px; }
+  summary { display: block; position: relative; padding: 16px 32px 16px 0; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; cursor: pointer; }
+  summary::after { content: ""; position: absolute; right: 4px; top: 20px; width: 9px; height: 9px; border: solid var(--m3e-action); border-width: 0 2.5px 2.5px 0; rotate: 45deg; transition: rotate var(--m3e-fast), top var(--m3e-fast); }
+  details[open] > summary::after { rotate: 225deg; top: 25px; }
+  .mermaid { margin: 0 0 1.15em; padding: 20px; border-radius: 20px; background: var(--m3e-raised); text-align: center; }
+  .cm-embed-block .mermaid { margin: 0; }
+
+  .math-block { display: block; padding: 4px 0; overflow: auto hidden; }
+
+  /* 埋め込んだノート */
+  .markdown-embed { margin: 0 0 1.15em; padding: 20px; border: 2px solid var(--m3e-line); border-radius: 20px; }
+  .markdown-embed-title { font-weight: 700; color: var(--m3e-text-2); font-size: .875em; margin-bottom: 8px; }
+  .markdown-embed-link { top: 12px; inset-inline-end: 12px; }
+
+  /* 脚注 */
+  .footnote-ref { vertical-align: 2px; line-height: 1; font-size: inherit; }
+  a.footnote-link[data-footref] { font-size: 0; text-decoration: none; }
+  a.footnote-link[data-footref]::before { content: attr(data-footref); margin: 0 2px; padding: .1rem .45rem; border-radius: 1rem; background: var(--m3e-tc); color: var(--m3e-on-tc); font: 700 .8rem/1 var(--font-interface); }
+  .cm-footref-label.is-collapsed { --footnote-ref-background: var(--m3e-tc); --footnote-ref-background-hover: var(--m3e-tc); --footnote-ref-border-width: 0; --footnote-ref-padding-x: .45rem; --footnote-ref-padding-y: .1rem; --footnote-ref-radius: 1rem; color: var(--m3e-on-tc); font: 700 .8rem/1 var(--font-interface); }
+  .cm-footref:has(> .is-collapsed) { vertical-align: 2px; }
+  a.footnote-link[data-footref] { position: relative; }
+  a.footnote-link[data-footref]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }   /* 見た目より広く押せる */
+  a.footnote-backref { color: var(--m3e-action); }
+  .footnotes { margin-top: 2.5em; padding: 16px 20px; border-radius: 20px; background: var(--m3e-surface); }
+  .footnotes hr { display: none; }
+  .footnotes > ol { margin: 0; }
+  .footnotes li > p { margin: 0; }
+
+  /* 文書の先頭の設定 */
+  .metadata-container { margin-bottom: 2em; transform: none; }
+  &.markdown-source-view .metadata-container { margin-bottom: 1em; }
+  .is-mobile & .metadata-container { --metadata-background: transparent; --metadata-padding: 0; }
+  .is-mobile & .metadata-content { background: var(--m3e-raised); border-radius: 20px; }
+}
+@keyframes m3e-moved { to { --m3e-edge: 1; } }
+
+/* 紙とPDFでは地が白いので、浮いた面を1段濃くする */
+.print { --m3e-raised: var(--m3e-n95); }

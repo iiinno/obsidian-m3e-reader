@@ -1,0 +1,9 @@
+{
+  "id": "m3e-reader",
+  "name": "M3E Reader",
+  "version": "1.1.0",
+  "minAppVersion": "1.13.0",
+  "description": "Read and edit notes with the look and feel of mado, a Material 3 Expressive Markdown viewer.",
+  "author": "iiinno",
+  "isDesktopOnly": false
+}

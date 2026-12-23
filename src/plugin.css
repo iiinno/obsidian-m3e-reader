@@ -1,0 +1,154 @@
+/* ==== ここから下は、プラグイン M3E Reader が足す部品の見た目 ==== */
+
+/* 部品は、本文を読む画面だけで見せる。編集表示、紙、スライド、カンバンでは消える */
+.m3e-tool, .m3e-all, .m3e-bar { display: none; }
+@property --m3e-v { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* #m3e は実在しない。単体のスニペットを同時に入れても、こちらの指定が勝つようにするために置く */
+.markdown-rendered:not(#m3e, .markdown-source-view *, .print, .print *, .reveal *, .kanban-plugin *) {
+  .m3e-tool { display: grid; }
+
+  /* コードの操作。中身だけを横に動かし、見出しとボタンは動かさない */
+  .m3e-code { overflow: hidden; }
+  .m3e-code::before { padding-right: 96px; }
+  .m3e-code > button.copy-code-button { display: flex; }
+  .m3e-code > .m3e-wrap { position: absolute; top: 0; inset-inline-end: 52px; }
+  .m3e-code.m3e-nowrap > code { display: block; margin: 0 -20px -20px; padding: 0 20px 20px; line-height: calc(1.65 / .8125); white-space: pre; overflow-x: auto; overscroll-behavior-x: contain; }
+  .m3e-code > .m3e-all { display: flex; align-items: flex-end; justify-content: center; position: absolute; inset: auto 0 0; width: 100%; height: 104px; margin: 0; padding: 0 0 16px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(transparent, var(--m3e-raised) 60%); color: var(--m3e-action); font: 700 14px/1.4 var(--font-interface); }
+  .m3e-long { max-height: 22rem; }
+  .copy-code-button:has(.lucide-check) { color: var(--m3e-action); }
+  .copy-code-button .lucide-check { animation: m3e-pop var(--m3e-fast); }
+
+  /* 表の操作。見出しの帯は、表を横に動かしても付いてこないように、箱の幅を測って左に留める */
+  .el-table:has(> .m3e-bar) { display: grid; grid-template-columns: max-content; container-type: inline-size; }
+  .m3e-bar { display: flex; align-items: center; position: sticky; left: 0; width: 100cqi; min-height: 48px; padding: 0 4px 0 20px; font: 600 14px/1.4 var(--font-interface); color: var(--m3e-text-2); }
+  .m3e-bar > span { flex: 1; }
+  .m3e-wide { width: max-content; }
+  .m3e-wide :is(th, td) { max-width: 15em; }
+  .m3e-wide thead tr > th { border-radius: 0; }
+
+  .el-table:has(> .m3e-cards) { display: block; overflow: visible; border-radius: 0; background: none; }
+  .el-table:has(> .m3e-cards) > .m3e-bar { padding: 0; }
+  .m3e-cards, .m3e-cards > tbody { display: block; width: auto; min-width: 0; background: none; }
+  .m3e-cards > thead { display: none; }
+  .m3e-cards > tbody > tr { display: block; margin-bottom: 2px; padding: 16px 20px; border-radius: 4px; background: var(--m3e-raised); }
+  .m3e-cards > tbody > tr:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+  .m3e-cards > tbody > tr:last-child { margin-bottom: 0; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+  .m3e-cards > tbody > tr > td { display: block; position: static; max-width: none; padding: 4px 0; border: 0; background: none; text-align: start; white-space: normal; }
+  .m3e-cards > tbody > tr > td::after { content: none; }
+  .m3e-cards > tbody > tr > td:first-child { font-size: 1.1em; font-weight: 700; }
+  .m3e-cards > tbody > tr > td[data-m3e-h]:not(:first-child)::before { content: attr(data-m3e-h); display: block; font-size: .85em; font-weight: 500; line-height: 1.5; color: var(--m3e-text-2); }
+  .m3e-cards > tbody > tr > td:empty { display: none; }
+
+  /* 確認の欄の進み具合 */
+  .m3e-prog.contains-task-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; transition: --m3e-v var(--m3e-base); }
+  .m3e-prog > * { grid-column: 1 / -1; }
+  .m3e-prog::before { content: ""; order: -2; margin: 0 12px 12px 0; }
+  .m3e-prog.contains-task-list::after { order: -1; align-self: auto; margin: 0 0 12px; padding: 0; background: none; color: var(--m3e-text-2); }
+
+  /* 図。右下のボタンで画面いっぱいに開く */
+  .m3e-diagram { padding-bottom: 56px; cursor: zoom-in; }
+  .m3e-diagram + .m3e-expand { position: relative; font-size: inherit; margin: calc(-1.15em - 52px) 4px calc(1.15em + 4px) auto; }
+  .m3e-diagram .pele-zoom { display: none; }
+}
+/* 進み具合の帯。波、残りの線の順に1枚のマスクで抜く */
+:is(.m3e-prog, .m3e-progress)::before {
+  --m3e-done: calc(var(--m3e-v) * 100%); height: 12px;
+  background: linear-gradient(90deg, var(--m3e-action) var(--m3e-done), var(--m3e-line) 0);
+  mask: linear-gradient(#000 0 0) right / calc(100% - var(--m3e-done) - 4px) 4px no-repeat add,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 6q6-7 12 0t12 0' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") left / 24px 12px repeat-x intersect,
+    linear-gradient(#000 0 0) left / var(--m3e-done) 100% no-repeat;
+}
+
+/* ---- 編集表示 ---- */
+.cm-editor .cm-content > .m3e-progress.m3e-progress { display: flex; align-items: center; gap: 12px; height: 36px; padding-bottom: 4px; color: var(--m3e-text-2); font-size: .875em; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; cursor: default; user-select: none; transition: --m3e-v var(--m3e-base); }
+.m3e-progress::before { content: ""; flex: 1; }
+.markdown-source-view .cm-embed-block:is(.cm-lang-mermaid, .cm-lang-tikz) > :not(.embed-actions) { cursor: zoom-in; }
+.m3e-action .m3e-icon { width: var(--icon-size); height: var(--icon-size); }
+
+/* 検索で当たった行が、畳んだ中に隠れないようにする */
+.document-search-container + .markdown-rendered:not(#m3e) .m3e-long.m3e-code { max-height: none; }
+.document-search-container + .markdown-rendered:not(#m3e) .m3e-long.m3e-code > .m3e-all { display: none; }
+
+/* 小さな操作 */
+button.m3e-tool.m3e-tool { place-items: center; flex: none; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--m3e-text-2); cursor: pointer; transition: border-radius var(--m3e-fast), background-color var(--m3e-fade); }
+button.m3e-tool.m3e-expand { background: var(--m3e-raised); }
+button.m3e-tool[aria-pressed="true"] { padding: 6px; background: var(--m3e-soft) content-box; color: var(--m3e-on-soft); }
+button.m3e-tool.m3e-tool:active { border-radius: 12px; background-color: color-mix(in srgb, currentColor 14%, var(--m3e-raised)); }
+@media (hover: hover) { button.m3e-tool.m3e-tool:not([aria-pressed="true"]):hover { background-color: color-mix(in srgb, currentColor 9%, var(--m3e-raised)); color: var(--m3e-action); } }
+.m3e-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: scale var(--m3e-fast); }
+:active > .m3e-icon { scale: .84; }
+:is(.m3e-tool, .m3e-all, .m3e-contents, .m3e-chip, .m3e-row):focus-visible { outline: 3px solid var(--m3e-action); outline-offset: 2px; }
+.m3e-code:focus { outline: none; }
+@keyframes m3e-pop { from { scale: .3; } }
+
+/* ---- 本文の上に浮かぶ、移動のための部品 ---- */
+.m3e-dock {
+  --m3e-shadow: 0 1px 3px rgb(0 0 0 / .16), 0 6px 16px rgb(0 0 0 / .14); --m3e-low: 48px; --m3e-fab: 44px;
+  position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; font-family: var(--font-interface);
+}
+.theme-dark .m3e-dock { --m3e-shadow: 0 1px 3px rgb(0 0 0 / .5), 0 6px 16px rgb(0 0 0 / .4); }
+.is-mobile .m3e-dock { --m3e-fab: 56px; --m3e-low: calc(var(--safe-area-inset-bottom, 0px) + 48px); }
+/* 操作部が隠れても場所を変えない。同じ所にあれば、見ずに押せる */
+.is-phone .m3e-dock { --m3e-low: calc(var(--navbar-height, 52px) + var(--navbar-bottom-offset, 34px) + 16px); }
+.print .m3e-dock { display: none; }
+
+button.m3e-contents.m3e-contents { position: absolute; right: 16px; bottom: var(--m3e-low); display: grid; place-items: center; width: var(--m3e-fab); height: var(--m3e-fab); margin: 0; padding: 0; border: 0; border-radius: 28px; background: var(--m3e-action); color: var(--m3e-on-action); box-shadow: var(--m3e-shadow); cursor: pointer; visibility: hidden; opacity: 0; scale: .7; transition: scale var(--m3e-fast), border-radius var(--m3e-fast), opacity var(--m3e-fade), visibility 0s .24s; }
+.m3e-reading > button.m3e-contents.m3e-contents { visibility: visible; opacity: 1; scale: 1; pointer-events: auto; transition: scale var(--m3e-fast), border-radius var(--m3e-fast), opacity var(--m3e-fade), visibility 0s; }
+.m3e-reading > button.m3e-contents.m3e-contents:hover { border-radius: 14px; }
+.m3e-reading > button.m3e-contents.m3e-contents:active { scale: .92; }
+.m3e-typing > * { visibility: hidden !important; opacity: 0 !important; }
+.m3e-contents > .m3e-icon { width: calc(var(--m3e-fab) * .43); height: calc(var(--m3e-fab) * .43); }
+.m3e-contents::after { content: ""; position: absolute; inset: 0; padding: 4px; border-radius: inherit; background: conic-gradient(var(--m3e-tc) calc(var(--m3e-read, 0) * 1turn), color-mix(in srgb, var(--m3e-on-action) 15%, transparent) 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* 次の章に入ると、丸いボタンから見出しが伸び、少しして戻る。切り抜きだけを動かし、本文の並べ直しを起こさない */
+.m3e-chapter { position: absolute; right: 16px; bottom: var(--m3e-low); height: var(--m3e-fab); max-width: min(100% - 32px, 400px); padding: 0 calc(var(--m3e-fab) + 12px) 0 24px; border-radius: 28px; background: var(--m3e-action); color: var(--m3e-on-action); font-size: 16px; font-weight: 600; line-height: var(--m3e-fab); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; clip-path: inset(0 0 0 calc(100% - var(--m3e-fab)) round 28px); visibility: hidden; transition: clip-path var(--m3e-base), visibility 0s .4s; }
+.m3e-reading.m3e-telling > .m3e-chapter { clip-path: inset(0 round 28px); visibility: visible; transition: clip-path var(--m3e-base), visibility 0s; }
+
+button.m3e-chip.m3e-chip { position: absolute; left: 50%; bottom: var(--m3e-low); translate: -50% 0; height: var(--m3e-fab); margin: 0; padding: 0 24px; border: 0; border-radius: 28px; background: var(--m3e-tc); color: var(--m3e-on-tc); box-shadow: var(--m3e-shadow); font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; visibility: hidden; opacity: 0; scale: .8; transition: scale var(--m3e-fast), opacity var(--m3e-fade), border-radius var(--m3e-fast), visibility 0s .24s; }
+.m3e-moved > button.m3e-chip.m3e-chip { visibility: visible; opacity: 1; scale: 1; pointer-events: auto; transition: scale var(--m3e-fast), opacity var(--m3e-fade), border-radius var(--m3e-fast), visibility 0s; }
+.m3e-moved > button.m3e-chip.m3e-chip:active { border-radius: 12px; }
+.m3e-moved > .m3e-chapter { visibility: hidden !important; }
+
+.m3e-thumb { position: absolute; top: 0; right: 0; display: grid; place-items: center end; width: 44px; height: 64px; touch-action: none; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.m3e-thumb::before { content: ""; width: 6px; height: 48px; margin-right: 4px; border-radius: 4px; background: var(--m3e-text-2); transition: width var(--m3e-fast), border-radius var(--m3e-fast), background-color var(--m3e-fade); }
+.m3e-scrubbing > .m3e-thumb, .m3e-dragging > .m3e-thumb { visibility: visible; opacity: 1; pointer-events: auto; }
+.m3e-dragging > .m3e-thumb::before { width: 16px; border-radius: 8px; background: var(--m3e-action); }
+.m3e-thumb-tip { position: absolute; right: 44px; max-width: 70vw; padding: 12px 20px; border-radius: 28px; background: var(--m3e-action); color: var(--m3e-on-action); font-size: 16px; font-weight: 700; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; scale: .8; transform-origin: 100% 50%; transition: opacity var(--m3e-fade), scale var(--m3e-fast); pointer-events: none; }
+.m3e-dragging .m3e-thumb-tip:not(:empty) { opacity: 1; scale: 1; }
+
+/* ---- 目次と脚注の窓 ---- */
+.m3e-sheet .modal { background: var(--m3e-page); color: var(--m3e-text); border: 0; }
+.m3e-sheet .modal-title { font-weight: 700; color: var(--m3e-text); }
+.is-phone .m3e-sheet.modal-container { align-items: flex-end; }
+.is-phone .m3e-sheet .modal { max-height: 75vh; margin-bottom: calc(var(--safe-area-inset-bottom, 0px) + 16px); border-radius: 28px; }
+.m3e-sheet .m3e-scope { font-size: var(--font-text-size); font-family: var(--m3e-font); line-height: 1.85; }
+.m3e-sheet .m3e-scope > :last-child { margin-bottom: 0; }
+button.m3e-row.m3e-row { display: block; width: 100%; height: auto; min-height: 52px; margin: 0 0 2px; padding: 12px 16px; border: 0; border-radius: 4px; background: var(--m3e-raised); color: var(--m3e-text); box-shadow: none; font-size: 16px; font-weight: 400; line-height: 1.45; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer; transition: border-radius var(--m3e-fast), background-color var(--m3e-fade); }
+button.m3e-row.m3e-row:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+button.m3e-row.m3e-row:last-child { margin-bottom: 0; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+button.m3e-row.m3e-row:is(:active, :hover) { background: var(--m3e-soft); color: var(--m3e-on-soft); }
+button.m3e-row.m3e-row:active { border-radius: 20px; }
+button.m3e-row.m3e-row[data-m3e-level="1"] { font-weight: 700; }
+button.m3e-row.m3e-row[data-m3e-level="3"] { padding-inline-start: 32px; }
+button.m3e-row.m3e-row[data-m3e-level="4"] { padding-inline-start: 48px; }
+button.m3e-row.m3e-row[aria-current] { border-radius: 26px; background: var(--m3e-pc); color: var(--m3e-on-pc); font-weight: 700; }
+
+/* パソコンの目次。ボタンのすぐ上に、本文を隠さない大きさで開く */
+.m3e-popover .modal-bg { background: none; }
+.m3e-popover .modal { position: absolute; right: calc(var(--m3e-right) + 16px); bottom: calc(var(--m3e-bottom) + 100px); width: min(340px, var(--m3e-w) - 32px); min-height: 0; max-height: min(var(--m3e-h) - 116px, 600px); padding: 12px; border-radius: 24px; box-shadow: 0 2px 6px rgb(0 0 0 / .12), 0 12px 32px rgb(0 0 0 / .18); transform-origin: 100% 100%; animation: m3e-rise var(--m3e-fast); }
+.m3e-popover :is(.modal-close-button, .modal-header-button, .modal-header) { display: none; }
+.m3e-popover .modal-content { margin: 0; padding: 0; overflow: auto; border-radius: 16px; scrollbar-gutter: auto; }
+.m3e-popover .m3e-row:focus-visible { outline-width: 2px; outline-offset: -3px; }
+@keyframes m3e-rise { from { opacity: 0; scale: .86; } }
+body:not(.is-mobile) button.m3e-row.m3e-row { min-height: 38px; padding-block: 8px; font-size: 15px; }
+
+/* ---- 図の全画面表示。閉じるボタンは、親指の届く右下に置く ---- */
+.m3e-viewer .modal { width: 100vw; max-width: none; height: 100%; max-height: none; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--m3e-raised); overflow: hidden; }
+.m3e-viewer :is(.modal-close-button, .modal-header-button, .modal-header) { display: none; }
+.m3e-viewer .modal-content { position: absolute; inset: 0; margin: 0; padding: 0; overflow: hidden; }
+.m3e-paper { position: absolute; inset: 0; touch-action: none; cursor: grab; user-select: none; }
+.m3e-paper .m3e-sheet-of-paper.m3e-sheet-of-paper { position: static; margin: 0; padding: 0; background: none; }
+.m3e-sheet-of-paper > svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.m3e-viewer button.m3e-close.m3e-close { position: absolute; right: 16px; bottom: calc(var(--safe-area-inset-bottom, 0px) + 48px); display: grid; width: 64px; height: 64px; background: var(--m3e-pc); color: var(--m3e-on-pc); box-shadow: 0 1px 3px rgb(0 0 0 / .16), 0 6px 16px rgb(0 0 0 / .14); }
+.m3e-viewer .m3e-close > .m3e-icon { width: 24px; height: 24px; }

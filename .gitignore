@@ -1,0 +1,6 @@
+node_modules/
+# npm run build で作り、リリースに付ける
+main.js
+styles.css
+# 手元の作業記録
+記録/
